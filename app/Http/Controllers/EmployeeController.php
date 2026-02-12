@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Employee;
+use App\Models\Department;
+use App\Models\Job;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 
@@ -21,13 +23,25 @@ class EmployeeController extends Controller
      */
     public function create()
     {
+        // Fetch the first department and job from the database
+        $department = Department::first();
+        $job = Job::first();
+
+        // Check if department and job exist
+        if (!$department || !$job) {
+            return response()->json(['error' => 'No department or job found'], 400);
+        }
+
+        // Create employee
         $employee = new Employee();
         $employee->first_name = 'John';
         $employee->last_name = 'Doe';
         $employee->hire_date = now();
-        $employee->department_id = 1;
-        $employee->job_id = 1;
+        $employee->department_id = $department->id;
+        $employee->job_id = $job->id;
         $employee->save();
+
+        return response()->json($employee, 201);
     }
 
     /**
@@ -36,8 +50,9 @@ class EmployeeController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:employees',
+            'first_name' => 'required|string|max:255',
+            'last_name' => 'required|string|max:255',
+            'hire_date' => 'required|date',
             'department_id' => 'required|integer|exists:departments,id',
             'job_id' => 'required|integer|exists:jobs,id',
         ]);

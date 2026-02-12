@@ -6,5 +6,5 @@ use Illuminate\Database\Eloquent\Model;
 
 class Employee extends Model
 {
-    protected $fillable = ['name', 'email', 'department_id', 'job_id'];
+    protected $fillable = ['first_name', 'last_name', 'hire_date', 'department_id', 'job_id'];
 }
